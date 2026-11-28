@@ -1,10 +1,27 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale, t } from "@/lib/i18n";
+import { SITE_NAME, langAlternates } from "@/lib/site";
 import { supabasePublic, type Product } from "@/lib/supabase";
 import ProductCard from "@/components/ProductCard";
 
 export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const d = t(locale);
+  return {
+    title: { absolute: `${SITE_NAME} | ${d.siteTagline}` },
+    description: d.heroText,
+    alternates: { canonical: `/${locale}`, languages: langAlternates("") },
+  };
+}
 
 export default async function Home({
   params,

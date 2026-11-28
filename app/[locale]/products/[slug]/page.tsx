@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { formatPrice, isLocale, t } from "@/lib/i18n";
+import { SITE_NAME, SITE_URL, langAlternates } from "@/lib/site";
 import { pick, supabasePublic, type Product } from "@/lib/supabase";
 
 export const revalidate = 60;
@@ -27,10 +28,28 @@ export async function generateMetadata({
   const p = await getProduct(slug);
   if (!p) return {};
   const { title, description } = pick(p, locale);
+  const desc = description.slice(0, 160);
   return {
     title,
-    description: description.slice(0, 160),
-    openGraph: { title, description, images: p.image_url ? [p.image_url] : [] },
+    description: desc,
+    alternates: {
+      canonical: `/${locale}/products/${slug}`,
+      languages: langAlternates(`/products/${slug}`),
+    },
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      locale: locale === "ar" ? "ar_AR" : "en_US",
+      title,
+      description: desc,
+      images: p.image_url ? [p.image_url] : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: desc,
+      images: p.image_url ? [p.image_url] : [],
+    },
   };
 }
 
@@ -47,8 +66,31 @@ export default async function ProductPage({
   const d = t(locale);
   const { title, description } = pick(product, locale);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: title,
+    description,
+    image: product.image_url ? [product.image_url] : undefined,
+    url: `${SITE_URL}/${locale}/products/${slug}`,
+    brand: { "@type": "Brand", name: SITE_NAME },
+    offers: {
+      "@type": "Offer",
+      price: (product.price_cents / 100).toFixed(2),
+      priceCurrency: product.currency,
+      availability: "https://schema.org/InStock",
+      url: `${SITE_URL}/${locale}/products/${slug}`,
+    },
+  };
+
   return (
     <article>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <Link href={`/${locale}/products`} className="text-sm font-medium text-cobalt hover:underline">
         {d.back}
       </Link>
