@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Analytics from "@/components/Analytics";
 import { notFound } from "next/navigation";
 import { Bricolage_Grotesque, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "../globals.css";
@@ -77,6 +78,7 @@ export default async function LocaleLayout({
         <footer className="border-t border-mist py-8 text-center text-sm text-ink/60">
           © {new Date().getFullYear()} {SITE_NAME}. {d.footer}.
         </footer>
+         <Analytics />
       </body>
     </html>
   );
